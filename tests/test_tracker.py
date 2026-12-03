@@ -40,3 +40,16 @@ def test_invalid_period_is_not_saved():
     period, error = HabitTracker(storage).add_excused_period(
         date(2026, 11, 13), date(2026, 11, 11), "Vacation", TODAY)
     assert period is None and storage.periods == []
+
+def test_delete_habit_removes_it_and_saves():
+    storage = FakeStorage()
+    tracker = HabitTracker(storage)
+    habit, _ = tracker.add_habit("Read", "Learning", "daily")
+    ok, _ = tracker.delete_habit(habit.id)
+    assert ok is True
+    assert tracker.list_habits() == [] and storage.habits == []
+
+
+def test_delete_missing_habit_fails_cleanly():
+    ok, message = HabitTracker(FakeStorage()).delete_habit(99)
+    assert ok is False and "No habit" in message
