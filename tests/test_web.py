@@ -30,3 +30,9 @@ def test_done_button_marks_habit_and_blocks_duplicate():
     assert b"marked done" in first.data
     second = client.post("/habits/1/done", follow_redirects=True)
     assert b"already done" in second.data
+
+def test_delete_route_removes_habit():
+    client = make_client()
+    client.post("/habits", data={"name": "Read", "category": "L", "frequency": "daily"})
+    response = client.post("/habits/1/delete", follow_redirects=True)
+    assert b"Deleted" in response.data and b"No habits yet" in response.data
