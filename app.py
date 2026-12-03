@@ -65,6 +65,12 @@ def create_app(tracker=None, today_fn=get_today):
         flash(message, "ok" if ok else "error")
         return redirect(url_for("index"))
 
+    @app.post("/habits/<int:habit_id>/delete")
+    def delete_habit(habit_id):
+        ok, message = tracker.delete_habit(habit_id)
+        flash(message, "ok" if ok else "error")
+        return redirect(url_for("index"))
+
     return app
 
 

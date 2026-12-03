@@ -68,6 +68,10 @@
             <button type="submit">Done</button>
           </form>
         {% endif %}
+                <form class="inline" method="post" action="{{ url_for('delete_habit', habit_id=row.habit.id) }}"
+              onsubmit="return confirm('Delete {{ row.habit.name }}? Its history will be lost.');">
+          <button type="submit">Delete</button>
+        </form>
       </div>
     </div>
   {% else %}
