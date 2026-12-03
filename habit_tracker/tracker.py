@@ -92,3 +92,12 @@ class HabitTracker:
         if self.policy.should_warn(self.periods, today):
             return "Heads up: you've logged more than 14 excused days recently."
         return None
+    
+    def delete_habit(self, habit_id):
+        """Returns (success, message)."""
+        habit = self.get_habit(habit_id)
+        if habit is None:
+            return False, "No habit with that number."
+        self.habits.remove(habit)
+        self.repository.save(self.habits)
+        return True, f"Deleted '{habit.name}'."
