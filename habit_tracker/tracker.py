@@ -101,3 +101,7 @@ class HabitTracker:
         self.habits.remove(habit)
         self.repository.save(self.habits)
         return True, f"Deleted '{habit.name}'."
+    
+    def streak_for(self, habit, today):
+        return habit.current_streak(
+            today, lambda day: self.policy.is_excused(day, self.periods))

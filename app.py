@@ -21,7 +21,7 @@ def create_app(tracker=None, today_fn=get_today):
         today = today_fn()
         rows = []
         for h in tracker.list_habits():
-            streak = h.current_streak(today) if h.frequency == "daily" else None
+            streak = tracker.streak_for(h, today)
             rows.append({"habit": h, "streak": streak, "done": h.is_done_on(today)})
         return render_template("index.html", rows=rows, today=today, periods=tracker.list_periods())
 

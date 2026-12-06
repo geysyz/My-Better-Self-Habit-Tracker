@@ -21,13 +21,19 @@ class Habit:
         self.completed_dates.add(day)
         return True
     
-    def current_streak(self, today):
-        """Consecutive days completed, ending today (or yesterday if
-        today is not done yet, since the day isn't over)."""
-        day = today if today in self.completed_dates else today - timedelta(days=1)
+    def current_streak(self, today, is_excused=None):
+        """Consecutive completed days. Excused days are skipped: they
+        neither add to the streak nor break it."""
+        is_excused = is_excused or (lambda day: False)
+        day = today
+        if day not in self.completed_dates and not is_excused(day):
+            day -= timedelta(days=1)       # today isn't over yet
         streak = 0
-        while day in self.completed_dates:
-            streak += 1
+        while True:
+            if day in self.completed_dates:
+                streak += 1
+            elif not is_excused(day):
+                break                       # a real gap ends the streak
             day -= timedelta(days=1)
         return streak
 
