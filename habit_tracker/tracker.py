@@ -106,3 +106,7 @@ class HabitTracker:
     def streak_for(self, habit, today):
         return habit.current_streak(
             today, lambda day: self.policy.is_excused(day, self.periods))
+    
+    def completion_rate_for(self, habit, today):
+        return habit.completion_rate(
+            today, lambda day: self.policy.is_excused(day, self.periods))
