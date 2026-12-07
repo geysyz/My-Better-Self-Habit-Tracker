@@ -72,6 +72,13 @@ def create_app(tracker=None, today_fn=get_today):
         flash(message, "ok" if ok else "error")
         return redirect(url_for("index"))
 
+    @app.get("/report")
+    def report():
+        today = today_fn()
+        rows = [{"habit": h, "rate": tracker.completion_rate_for(h, today)}
+                for h in tracker.list_habits()]
+        return render_template("report.html", rows=rows, today=today)
+
     return app
 
 

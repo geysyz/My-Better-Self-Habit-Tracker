@@ -1,6 +1,7 @@
 from datetime import date
 
 from app import create_app
+from habit_tracker.habit import Habit
 from habit_tracker.tracker import HabitTracker
 from tests.fakes import FakeStorage
 
@@ -10,6 +11,10 @@ def make_client():
     app.config["TESTING"] = True
     return app.test_client()
 
+def make_client_with(habits):
+    app = create_app(HabitTracker(FakeStorage(habits)), today_fn=lambda: date(2026, 11, 10))
+    app.config["TESTING"] = True
+    return app.test_client()
 
 def test_add_habit_appears_on_page():
     client = make_client()
@@ -36,3 +41,20 @@ def test_delete_route_removes_habit():
     client.post("/habits", data={"name": "Read", "category": "L", "frequency": "daily"})
     response = client.post("/habits/1/delete", follow_redirects=True)
     assert b"Deleted" in response.data and b"No habits yet" in response.data
+
+def test_report_shows_percentage():
+    client = make_client_with([
+        Habit(1, "Alpha", "Health", "daily", [date(2026, 11, 9), date(2026, 11, 10)],
+              date(2026, 11, 9)),
+    ])
+    page = client.get("/report").data
+    assert b"Alpha" in page and b"100%" in page
+
+
+def test_report_shows_na_for_new_habit():
+    client = make_client_with([Habit(1, "Alpha", "Health", "daily", [], date(2026, 11, 10))])
+    assert b"n/a" in client.get("/report").data
+
+
+def test_dashboard_links_to_report():
+    assert b"/report" in make_client_with([]).get("/").data
