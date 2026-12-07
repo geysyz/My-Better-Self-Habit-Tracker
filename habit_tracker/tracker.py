@@ -37,7 +37,7 @@ class HabitTracker:
                 return habit
         return None
 
-    def add_habit(self, name, category, frequency):
+    def add_habit(self, name, category, frequency, today=None):
         """Returns (habit, None) on success or (None, error_message)."""
         name = name.strip()
         category = category.strip() or "General"
@@ -49,7 +49,8 @@ class HabitTracker:
             return None, "Frequency must be 'daily' or 'weekly'."
 
         next_id = max((h.id for h in self.habits), default=0) + 1
-        habit = Habit(next_id, name, category, frequency)
+        habit = Habit(next_id, name, category, frequency,
+                      created_date=today or get_today())
         self.habits.append(habit)
         self.repository.save(self.habits)
         return habit, None

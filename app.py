@@ -31,6 +31,7 @@ def create_app(tracker=None, today_fn=get_today):
             request.form.get("name", ""),
             request.form.get("category", ""),
             request.form.get("frequency", "daily"),
+            today_fn(),
         )
         flash(error or f"Added '{habit.name}'.", "error" if error else "ok")
         return redirect(url_for("index"))
