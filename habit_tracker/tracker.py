@@ -106,6 +106,10 @@ class HabitTracker:
         return habit.current_streak(
             today, lambda day: self.policy.is_excused(day, self.periods))
 
+    def completion_rate_for(self, habit, today):
+        return habit.completion_rate(
+            today, lambda day: self.policy.is_excused(day, self.periods))
+
     def categories(self):
         """Distinct category names, for the filter dropdown."""
         return sorted({h.category for h in self.habits}, key=str.lower)
