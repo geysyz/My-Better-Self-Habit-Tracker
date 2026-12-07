@@ -31,6 +31,7 @@ def create_app(tracker=None, today_fn=get_today):
             request.form.get("name", ""),
             request.form.get("category", ""),
             request.form.get("frequency", "daily"),
+            today_fn(),
         )
         flash(error or f"Added '{habit.name}'.", "error" if error else "ok")
         return redirect(url_for("index"))
@@ -70,6 +71,13 @@ def create_app(tracker=None, today_fn=get_today):
         ok, message = tracker.delete_habit(habit_id)
         flash(message, "ok" if ok else "error")
         return redirect(url_for("index"))
+
+    @app.get("/report")
+    def report():
+        today = today_fn()
+        rows = [{"habit": h, "rate": tracker.completion_rate_for(h, today)}
+                for h in tracker.list_habits()]
+        return render_template("report.html", rows=rows, today=today)
 
     return app
 

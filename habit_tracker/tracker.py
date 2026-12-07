@@ -37,7 +37,7 @@ class HabitTracker:
                 return habit
         return None
 
-    def add_habit(self, name, category, frequency):
+    def add_habit(self, name, category, frequency, today=None):
         """Returns (habit, None) on success or (None, error_message)."""
         name = name.strip()
         category = category.strip() or "General"
@@ -49,7 +49,8 @@ class HabitTracker:
             return None, "Frequency must be 'daily' or 'weekly'."
 
         next_id = max((h.id for h in self.habits), default=0) + 1
-        habit = Habit(next_id, name, category, frequency)
+        habit = Habit(next_id, name, category, frequency,
+                      created_date=today or get_today())
         self.habits.append(habit)
         self.repository.save(self.habits)
         return habit, None
@@ -105,22 +106,7 @@ class HabitTracker:
     def streak_for(self, habit, today):
         return habit.current_streak(
             today, lambda day: self.policy.is_excused(day, self.periods))
-
-    def categories(self):
-        """Distinct category names, for the filter dropdown."""
-        return sorted({h.category for h in self.habits}, key=str.lower)
-
-    def filter_and_sort(self, today, category="all", frequency="all", sort=""):
-        """Return habits matching the filters, optionally sorted by streak."""
-        habits = self.list_habits()
-        if category and category.lower() != "all":
-            habits = [h for h in habits if h.category.lower() == category.lower()]
-        if frequency and frequency.lower() != "all":
-            habits = [h for h in habits if h.frequency == frequency.lower()]
-        if sort == "streak":
-            # Weekly habits have no streak yet, so they sort last.
-            habits.sort(
-                key=lambda h: self.streak_for(h, today) if h.frequency == "daily" else -1,
-                reverse=True,
-            )
-        return habits
+    
+    def completion_rate_for(self, habit, today):
+        return habit.completion_rate(
+            today, lambda day: self.policy.is_excused(day, self.periods))
