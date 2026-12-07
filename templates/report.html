@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Progress report - My Better Self</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    .row { margin: 1rem 0; }
+    .bar { background: #e5e7eb; border-radius: 6px; height: 18px; overflow: hidden; }
+    .fill { background: #1a7f37; height: 100%; }
+    small { color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Progress report</h1>
+  <p><a href="{{ url_for('index') }}">&larr; Back to dashboard</a></p>
+  <p>Completion over the last 30 days, as of {{ today.isoformat() }}.
+     Excused days are not counted against you.</p>
+
+  {% for row in rows %}
+    <div class="row">
+      <strong>{{ row.habit.name }}</strong>
+      <small>{{ row.habit.category }} · {{ row.habit.frequency }}</small>
+      {% if row.rate is none %}
+        <div>n/a <small>(not enough days to measure, or a weekly habit)</small></div>
+      {% else %}
+        <div>{{ row.rate }}%</div>
+        <div class="bar"><div class="fill" style="width: {{ row.rate }}%"></div></div>
+      {% endif %}
+    </div>
+  {% else %}
+    <p>No habits yet.</p>
+  {% endfor %}
+</body>
+</html>
