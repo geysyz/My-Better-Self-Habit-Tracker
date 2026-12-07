@@ -19,11 +19,20 @@ def create_app(tracker=None, today_fn=get_today):
     @app.get("/")
     def index():
         today = today_fn()
+        category = request.args.get("category", "all")
+        frequency = request.args.get("frequency", "all")
+        sort = request.args.get("sort", "")
+        habits = tracker.filter_and_sort(today, category, frequency, sort)
         rows = []
-        for h in tracker.list_habits():
-            streak = tracker.streak_for(h, today)
+        for h in habits:
+            streak = tracker.streak_for(h, today) if h.frequency == "daily" else None
             rows.append({"habit": h, "streak": streak, "done": h.is_done_on(today)})
-        return render_template("index.html", rows=rows, today=today, periods=tracker.list_periods())
+        return render_template(
+            "index.html", rows=rows, today=today, periods=tracker.list_periods(),
+            categories=tracker.categories(), selected_category=category,
+            selected_frequency=frequency, selected_sort=sort,
+            filtered=(category != "all" or frequency != "all"),
+        )
 
     @app.post("/habits")
     def add_habit():

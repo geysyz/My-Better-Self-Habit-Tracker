@@ -50,6 +50,31 @@
       </li>
     {% else %}<li>None logged.</li>{% endfor %}
   </ul>
+    <form method="get" action="{{ url_for('index') }}">
+    <label>Category
+      <select name="category">
+        <option value="all">All</option>
+        {% for c in categories %}
+          <option value="{{ c }}" {{ 'selected' if c == selected_category }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Frequency
+      <select name="frequency">
+        <option value="all">All</option>
+        <option value="daily" {{ 'selected' if selected_frequency == 'daily' }}>daily</option>
+        <option value="weekly" {{ 'selected' if selected_frequency == 'weekly' }}>weekly</option>
+      </select>
+    </label>
+    <label>Sort
+      <select name="sort">
+        <option value="">Default order</option>
+        <option value="streak" {{ 'selected' if selected_sort == 'streak' }}>Streak (high to low)</option>
+      </select>
+    </label>
+    <button type="submit">Apply</button>
+    <a href="{{ url_for('index') }}">Reset</a>
+  </form>
 
   <h2>Your habits</h2>
   {% for row in rows %}
@@ -75,7 +100,7 @@
       </div>
     </div>
   {% else %}
-    <p>No habits yet. Add one above.</p>
+  <p>{% if filtered %}No habits match.{% else %}No habits yet. Add one above.{% endif %}</p>
   {% endfor %}
 </body>
 </html>
