@@ -106,7 +106,27 @@ class HabitTracker:
     def streak_for(self, habit, today):
         return habit.current_streak(
             today, lambda day: self.policy.is_excused(day, self.periods))
-    
+
     def completion_rate_for(self, habit, today):
         return habit.completion_rate(
             today, lambda day: self.policy.is_excused(day, self.periods))
+
+    def categories(self):
+        """Distinct category names, for the filter dropdown."""
+        return sorted({h.category for h in self.habits}, key=str.lower)
+
+    def filter_and_sort(self, today, category="all", frequency="all", sort=""):
+        """Return habits matching the filters, optionally sorted by streak."""
+        habits = self.list_habits()
+        if category and category.lower() != "all":
+            habits = [h for h in habits if h.category.lower() == category.lower()]
+        if frequency and frequency.lower() != "all":
+            habits = [h for h in habits if h.frequency == frequency.lower()]
+        if sort == "streak":
+            # Weekly habits have no streak yet, so they sort last.
+            habits.sort(
+                key=lambda h: self.streak_for(h, today) if h.frequency == "daily" else -1,
+                reverse=True,
+            )
+        return habits
+
